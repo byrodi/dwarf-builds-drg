@@ -33,12 +33,13 @@ import os
 import re
 import struct
 
-from .assets import Reader, is_ref, object_name  # first: puts Tools/ on sys.path for kismet
-from . import kismet
+from drgkit import config
+from drgkit.uasset import kismet
+
+from .assets import Reader, is_ref, object_name
 
 HELPERS = "/Game/WeaponsNTools/BPL_UpgradeHelpers"
-SOURCE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                      "Source", "FSD")
+SOURCE = str(config.UE / "Source" / "FSD")   # the game's C++ headers (stubs) in the drg-toolkit UE project
 
 # Native upgrade class -> how GetUpgradedValue finds the base value for an upgrade type (enum value name):
 #   ("item", prop)          property of the item class default object

@@ -14,6 +14,8 @@ while it is drawn.
 The website (common.SITE_URL): BROWSE (the third tab) and PUBLISH MY BUILD open it in the Steam overlay, OPEN IN BROWSER in
 the web browser. The clipboard is read only when the player presses PASTE FROM CLIPBOARD.
 """
+from drgkit.bp.ui import brush  # noqa: F401  (a solid brush; widgets.brush has another signature)
+from drgkit.bp.ui import srgb as hexc
 from dwarfbuilds.common import press_feedback  # noqa: E402
 from dwarfbuilds.common import (BLACK_TEXT, BODY, BODY_BOLD, CARBON, CHARID, CHIP, CODE_VERSION, COLUMN, CORE, DATA,
                                FRONTEND, FSD, GFL, GS, INIT_CAVE, INIT_SPACERIG, KARR, KML, KSL, KSTR, KTXT,
@@ -98,15 +100,6 @@ CLASS_COLOURS = [None, (1.0, 0.70288, 0.0), (1.0, 0.0, 0.0), (0.09148, 0.40625, 
 CODE_HINT = "PASTE A CODE THAT STARTS WITH %s:" % CODE_VERSION
 
 
-def hexc(h, a=1.0):
-    """Linear colour of an sRGB hex colour."""
-    def lin(v):
-        v /= 255.0
-        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
-    h = h.lstrip("#")
-    return tuple(round(lin(int(h[i:i + 2], 16)), 5) for i in (0, 2, 4)) + (a,)
-
-
 # Text tones of the mockup.
 MUTED = hexc("#CDBE96")
 LABEL = hexc("#A3977A")
@@ -134,12 +127,6 @@ def obj(name, path, **extra):
 
 
 # ----------------------------------------------------------------------------- widget-tree helpers
-
-def brush(c, size=(32, 32)):
-    """A solid brush: no texture, only a tint."""
-    return ("(ImageSize=(X=%g,Y=%g),Margin=(Left=0,Top=0,Right=0,Bottom=0),TintColor=%s,ResourceObject=None,"
-            "ResourceName=None,DrawAs=Image)" % (size[0], size[1], slate(c)))
-
 
 # A flat button: clear, a light veil on hover and press. It lies over its content, so the veil shows on any fill.
 BUTTON_STYLE = ("(Normal=%s,Hovered=%s,Pressed=%s,Disabled=%s,NormalPadding=(Left=0,Top=0,Right=0,Bottom=0),"

@@ -1,12 +1,14 @@
 """Build the Dwarf Builds website data from the installed game (read-only).
 
 Usage: python Tools/dwarfbuilds_export.py [--skip-extract] [--game <DRG install folder>]
+Runs from the drg-toolkit workspace (mods/dwarf-builds-drg): drgkit gives the readers, UnrealPak and the game
+folder ([paths] engine and game of local.ini).
 
-1. Extracts the needed files from FSD-WindowsNoEditor.pak with UnrealPak into Saved/GameData/pak
-   (cleared first; --skip-extract reuses what is there).
+1. Extracts the needed files from FSD-WindowsNoEditor.pak with UnrealPak into the workspace's
+   ue/Saved/GameData/dwarf-builds/pak (cleared first; --skip-extract reuses what is there).
 2. Writes Web/public/data/game.json (format: Docs/dwarfbuilds-site.md section 3) and the PNGs it references
    into Web/public/img/{class,items,render,upg,perks,frames}.
-3. Checks the result and writes a contact sheet of all icons to Saved/GameData/check/contact.png.
+3. Checks the result and writes a contact sheet of all icons to ue/Saved/GameData/dwarf-builds/check/contact.png.
 New equippable perks are appended to Tools/dwarfbuilds/perk_ids.json (never reordered).
 Exit code 1 when a check fails.
 """
@@ -15,7 +17,13 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+try:
+    import drgkit  # noqa: F401  (on PYTHONPATH when drg runs it)
+except ImportError:  # run directly: the workspace is three levels up (mods/dwarf-builds-drg/Tools)
+    sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "toolkit"))
+from drgkit import config  # noqa: E402
 from gamedata import pak  # noqa: E402
 from gamedata.assets import Store  # noqa: E402
 from gamedata.gear import SLOTS, Gear  # noqa: E402
@@ -25,8 +33,9 @@ from gamedata.stats import Stats, check_stats  # noqa: E402
 from gamedata.text import Texts  # noqa: E402
 
 ROOT = pak.ROOT
-PAK_DIR = os.path.join(ROOT, "Saved", "GameData", "pak")
-CHECK_DIR = os.path.join(ROOT, "Saved", "GameData", "check")
+GAMEDATA = str(config.UE_SAVED / "GameData" / "dwarf-builds")   # extraction and checks, outside the repo
+PAK_DIR = os.path.join(GAMEDATA, "pak")
+CHECK_DIR = os.path.join(GAMEDATA, "check")
 WEB = os.path.join(ROOT, "Web", "public")
 PERK_IDS = os.path.join(ROOT, "Tools", "dwarfbuilds", "perk_ids.json")
 GAME_DIR = pak.DEFAULT_GAME
@@ -188,7 +197,7 @@ def main():
     if not skip:
         pak_file = pak.game_pak(GAME_DIR)
         if not os.path.isfile(pak_file):
-            sys.exit("game pak not found: " + pak_file)
+            sys.exit("game pak not found: set [paths] game in local.ini or pass --game")
         extractor = pak.Extractor(pak_file, PAK_DIR)
         extractor.clear()
         n = extractor.extract(BULK)

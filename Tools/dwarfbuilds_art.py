@@ -1,6 +1,6 @@
 """Imports the Dwarf Builds art (Tools/dwarfbuilds/art/*.png) as UI textures into /Game/_DwarfBuilds/Art.
 
-Runs inside the editor (UE Python), started by Tools/dwarfbuilds_build.py before BPForge:
+Runs inside the editor (UE Python) before BPForge, as the [[pre]] step of drgmod.toml (drg build dwarf-builds --save):
   UE4Editor-Cmd FSD.uproject -run=pythonscript -script=Tools/dwarfbuilds_art.py -EnablePlugins=PythonScriptPlugin
 Each <name>.png becomes T_DB_<Name> (logo.png -> T_DB_Logo): UserInterface2D compression, no mips, UI group,
 never streamed. Re-imported every run (cheap), so the PNG is the source of truth.

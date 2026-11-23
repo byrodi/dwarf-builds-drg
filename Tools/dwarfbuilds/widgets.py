@@ -13,6 +13,7 @@ Tooltips are made on the first hover only: one DB_Tip per widget, refilled when 
 """
 import math
 
+from drgkit.bp.ui import srgb
 from dwarfbuilds.common import press_feedback  # noqa: E402
 from dwarfbuilds.common import LINK as BUILD_LINK  # noqa: E402  (LINK is a colour here)
 from dwarfbuilds.common import (ACTOR, BLACK_TEXT, BODY, CARBON, CARD, CELL, CHARID, COLUMN, DARK, DATA, FRONTEND,
@@ -33,15 +34,6 @@ SLATECOLOR = "/Script/SlateCore.SlateColor"
 CATEGORY = FSD + "ItemUpgradeCategory"
 PROGRESS = FSD + "CharacterProgress"
 PLAYERSTATE = "/Script/Engine.PlayerState"
-
-
-def srgb(hexcode, a=1.0):
-    """Linear colour of an sRGB hex colour of the mockup."""
-    def lin(v):
-        v /= 255.0
-        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
-    h = hexcode.lstrip("#")
-    return (round(lin(int(h[0:2], 16)), 5), round(lin(int(h[2:4], 16)), 5), round(lin(int(h[4:6], 16)), 5), a)
 
 
 # Tones. Panels: translucent black like the game's loadout cards (Black at 0.3) over the window's brown dim.

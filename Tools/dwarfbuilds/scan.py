@@ -29,7 +29,7 @@ The build is read once per lock (DB_Data.CodeOf, DecodeSlot, ItemVisual, Overclo
 BPForge has no locals, so a function's working values are member variables (T...); a pure node is evaluated
 again by every node that reads it, so values used more than once are stored first.
 
-Dev build (common.DEV, Tools/dwarfbuilds_build.py --dev): to test alone, the scan also takes any other pawn
+Dev build (common.DEV, drg build dwarf-builds --dev): to test alone, the scan also takes any other pawn
 under the pointer (a bot of the Beard Bots mod, an enemy) and shows a sample build on it, the next of DEV_CODES
 on every lock. Such a pawn is no player: it has no class, no loadout and no player state, so there is nothing
 real to show. None of this is in a release build.

@@ -1,0 +1,26 @@
+# Dwarf Builds: manifest for drg-toolkit (drg build dwarf-builds, drg pack dwarf-builds ...).
+id = "dwarf-builds"
+name = "Dwarf Builds"           # shown in Mod Hub
+version = "0.4.0"               # the only place of the version; Tools/dwarfbuilds/common.py reads it
+author = "rodionmasalov"
+folder = "_DwarfBuilds"         # /Game/_DwarfBuilds: never rename (replicated actors, settings)
+prefix = "DB_"
+pak = "dwarfbuilds"             # the released zips hold dwarfbuilds.pak
+asset_registry = false          # the released paks have no AssetRegistry.bin
+content_in_repo = false         # generated assets are not in git (Content/ is ignored)
+spec = "Tools/dwarfbuilds_spec.py"
+spec_args = []                  # drg's check build marks declarations transient (same as the spec's --transient)
+keep = ["Art"]                  # imported textures; --save re-imports them with the pre step
+markers = ["_DwarfBuilds", "DwarfBuilds"]
+cvars = []                      # the mod sets no console variables
+
+# Tools/dwarfbuilds/art/*.png -> /Game/_DwarfBuilds/Art (UE Python). Runs on --save, and in a check build
+# when Art has no .uasset yet (widgets reference the textures).
+[[pre]]
+kind = "pythonscript"
+script = "Tools/dwarfbuilds_art.py"
+done = "DwarfBuildsArt: done"
+outputs = "Art"
+
+[dev]
+env = { DWARFBUILDS_DEV = "1" } # test helpers (scan works on bots and enemies, sample builds); never release

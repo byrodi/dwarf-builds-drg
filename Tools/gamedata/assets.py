@@ -1,36 +1,17 @@
 """Cooked UE 4.27 packages with FText, TMap and GUID decoding, and a cached store over the extracted pak.
 
-Builds on Tools/uasset_dump.py (package header and tagged properties).
+Builds on drgkit.uasset (package header, tagged properties, FText).
 Object references come back as strings: '/Game/Dir/Asset.Asset', '/Script/FSD.Class', 'export:Name' or 'None'.
 """
 import os
-import sys
 
-from .pak import TOOLS, package_filter
+from drgkit.uasset.package import Package, Reader, read_ftext  # noqa: F401  (Reader: for text, stats)
 
-if TOOLS not in sys.path:
-    sys.path.insert(0, TOOLS)
-from uasset_dump import Package, Reader  # noqa: E402
+from .pak import package_filter
 
 
 BINARY_STRUCTS = {"PointerToUberGraphFrame", "GameplayTagContainer", "PerPlatformFloat", "PerPlatformInt",
                   "FrameNumber"}  # native binary layout: skipped (value "<Name>")
-
-
-def read_ftext(r):
-    """Cooked FText -> dict. kind: base (ns, key, src), table (table, key), none (str), or historyN."""
-    r.u32()  # flags
-    kind = r.fmt("<b")[0]
-    if kind == -1:
-        has = r.i32()
-        return {"kind": "none", "str": r.fstring() if has else ""}
-    if kind == 0:
-        ns, key, src = r.fstring(), r.fstring(), r.fstring()
-        return {"kind": "base", "ns": ns, "key": key, "src": src}
-    if kind == 11:
-        table, key = r.fname(), r.fstring()
-        return {"kind": "table", "table": table, "key": key}
-    return {"kind": "history%d" % kind}
 
 
 class Asset(Package):

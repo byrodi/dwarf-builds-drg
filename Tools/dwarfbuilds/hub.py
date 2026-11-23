@@ -8,8 +8,9 @@ The page: the hotkey (an InputKeySelector; keyboard keys only, no modifiers), RE
 every change. Mouse buttons, Escape and E are refused (the window uses Escape and E itself). A change is saved at
 once (DB_Data.SetOpenKey) and the next press of the new key opens the window.
 """
+from drgkit.bp.modhub import g_container_mode, g_mod_info, g_page_info, iface  # noqa: F401
 from dwarfbuilds.common import (BODY, CARBON, DATA, DEFAULT_KEY, GS, HUBMOD, HUBPAGE, KEY, KML, KSTR, KTXT,
-                                LIGHT_TEXT, MOD_NAME, MOD_VERSION, MODHUB, ORANGE, RIFT, UMG, DARK, Graph, box, cls,
+                                LIGHT_TEXT, MOD_AUTHOR, MOD_NAME, MOD_VERSION, ORANGE, RIFT, UMG, DARK, Graph, box, cls,
                                 font, game_button, hslot, margin, press_feedback, ref, slate, t, text, vslot, w)
 from dwarfbuilds.common import _btn_brush  # noqa: PLC2701  (the game button's brush, for the key selector)
 from dwarfbuilds.shell import kml, set_text, text_colour, valid, wcall
@@ -17,23 +18,15 @@ from dwarfbuilds.shell import kml, set_text, text_colour, valid, wcall
 ACTOR = "/Script/Engine.Actor"
 INPUTLIB = "/Script/Engine.KismetInputLibrary"
 CHORD = "/Script/Slate.InputChord"
-MOD_AUTHOR = "rodionmasalov"
 GOOD = (0.33, 0.89, 0.0)
 BAD = (1.0, 0.25, 0.15)
 HINT = "Press the key box, then the new key. Escape cancels."
 
 
-def iface(name):
-    return MODHUB + name + "." + name + "_C"
-
-
 # ============================================================================= DB_Hub
 
 def g_hub_mod_info():
-    g = Graph()
-    g.flow("entry", "result")
-    g.defaults.update({"result.ModName": MOD_NAME, "result.ModAuthor": MOD_AUTHOR, "result.ModVersion": MOD_VERSION})
-    return g.data()
+    return g_mod_info(MOD_NAME, MOD_AUTHOR, MOD_VERSION)
 
 
 def g_hub_mod_pages():
@@ -169,18 +162,8 @@ def g_page_events():
     return g.data()
 
 
-def g_page_info():
-    g = Graph()
-    g.flow("entry", "result")
-    g.defaults["result.PageName"] = MOD_NAME
-    return g.data()
-
-
 def g_page_mode():
-    g = Graph()
-    g.flow("entry", "result")
-    g.defaults["result.bStretchToContainer"] = "true"
-    return g.data()
+    return g_container_mode()
 
 
 # ============================================================================= module parts
@@ -203,5 +186,5 @@ def graphs():
     return {
         HUBMOD: {"GetModInfo": g_hub_mod_info(), "GetModPages": g_hub_mod_pages()},
         HUBPAGE: {"FindData": g_page_find_data(), "ShowKey": g_page_show_key(), "Note": g_page_note(),
-                  "EventGraph": g_page_events(), "GetPageInfo": g_page_info(), "GetContainerMode": g_page_mode()},
+                  "EventGraph": g_page_events(), "GetPageInfo": g_page_info(MOD_NAME), "GetContainerMode": g_page_mode()},
     }

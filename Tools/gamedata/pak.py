@@ -7,21 +7,17 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
+from drgkit import config
+
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ROOT = os.path.dirname(TOOLS)
+ROOT = os.path.dirname(TOOLS)   # the mod repo
 
 
 def _default_game():
-    """The game folder: SteamInstall from DRGModdingAutomationScripts/Configs/LocalConfig.ini (the template's own
-    config; it points at the game's folder), else Steam's default library. Pass --game to use another one."""
-    ini = os.path.join(ROOT, "DRGModdingAutomationScripts", "Configs", "LocalConfig.ini")
-    if os.path.isfile(ini):
-        with open(ini, encoding="utf-8") as lines:
-            for line in lines:
-                key, _, value = line.strip().partition("=")
-                if key == "SteamInstall" and value.strip().strip('"'):
-                    return value.strip().strip('"')
-    return "C:/Program Files (x86)/Steam/steamapps/common/Deep Rock Galactic"
+    """The game folder: [paths] game of the drg-toolkit local.ini, else Steam's default library. Pass --game to
+    use another one."""
+    game = config.path("game")
+    return str(game) if game else "C:/Program Files (x86)/Steam/steamapps/common/Deep Rock Galactic"
 
 
 DEFAULT_GAME = _default_game()
@@ -29,13 +25,10 @@ APP_ID = "548430"
 
 
 def unrealpak_exe():
-    """UnrealPak.exe of the engine named in LocalConfig.ini (the path is never printed)."""
-    if TOOLS not in sys.path:
-        sys.path.insert(0, TOOLS)
-    from pack_mod import engine_dir
-    exe = os.path.join(engine_dir(), "Engine", "Binaries", "Win64", "UnrealPak.exe")
+    """UnrealPak.exe of the engine in the drg-toolkit local.ini (the path is never printed)."""
+    exe = str(config.unrealpak_exe())
     if not os.path.isfile(exe):
-        sys.exit("UnrealPak.exe not found under the engine folder from LocalConfig.ini")
+        sys.exit("UnrealPak.exe not found under [paths] engine of local.ini (see drg doctor)")
     return exe
 
 

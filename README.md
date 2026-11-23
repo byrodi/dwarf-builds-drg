@@ -71,36 +71,29 @@ Copy a code on the website, then press PASTE FROM CLIPBOARD on the BUILD CODE ta
 
 ## Building from source
 
-You need Unreal Engine 4.27, Python 3.11 or newer, Deep Rock Galactic installed and a project made from
-[FSD-Template](https://github.com/DRG-Modding/FSD-Template).
+The mod is built with drg-toolkit, the author's own workspace for DRG mods (not published). It holds the
+Unreal Engine 4.27 project, the BPForge editor plugin that writes Blueprints from a spec, and the `drg`
+command line. This repository sits in it as `mods/dwarf-builds-drg`; `drgmod.toml` is the mod's manifest
+(name, version, folder, pak name). You need Unreal Engine 4.27, Python 3.11 or newer and Deep Rock Galactic.
 
-1. Clone with the website: `git clone --recurse-submodules https://github.com/byrodi/dwarf-builds-drg.git`.
-   Copy `Tools`, `Plugins/BPForge` and `Web` into the template project.
-2. Build the BPForge editor plugin (it writes Blueprints from a spec):
-   ```
-   <UE_4.27>\Engine\Build\BatchFiles\Build.bat FSDEditor Win64 Development -Project=<project>\FSD.uproject -Module=BPForge
-   ```
-   A module-only build writes no `UE4Editor.modules` file. If the editor does not load the plugin, copy that file
-   from another plugin's `Binaries/Win64` and change the module name to BPForge.
-3. In the template, run `DRGModdingAutomationScripts\UtilityBats\MakeDefaultConfigFiles.bat` and set the engine
-   and game paths in `Configs\LocalConfig.ini`.
-4. Generate the assets into `Content/_DwarfBuilds` (without `--save` it only compiles them as a check):
-   ```
-   python Tools/dwarfbuilds_build.py --save
-   ```
-   `--dev` makes a test build: the laser pointer scan also works on bots (for example
-   [Beard Bots](https://mod.io/g/drg/m/beard-bots)) and enemies, with sample builds. Never release a dev build.
-5. Cook and pack. The pak lands in `DRGModdingAutomationScripts/Temp/dwarfbuilds.pak`:
-   ```
-   python Tools/pack_mod.py _DwarfBuilds dwarfbuilds
-   ```
-6. Optional, with mint and the game closed: `python Tools/install_mint.py <mint exe> --pak dwarfbuilds`.
+Clone with the website: `git clone --recurse-submodules https://github.com/byrodi/dwarf-builds-drg.git`.
+Then, in the workspace:
+
+| Command | What it does |
+| --- | --- |
+| `drg build dwarf-builds` | Compiles every Blueprint as a check; nothing is saved. `--only <module>` (data, widgets, shell, scan or hub) compiles one module's graphs. |
+| `drg build dwarf-builds --save` | Imports the art and regenerates `/Game/_DwarfBuilds` in the workspace's UE project. |
+| `drg build dwarf-builds --save --dev` | A test build: the laser pointer scan also works on bots (for example [Beard Bots](https://mod.io/g/drg/m/beard-bots)) and enemies, with sample builds. Never release a dev build. |
+| `drg pack dwarf-builds` | Cooks the mod folder and writes `dwarfbuilds.pak`. |
+| `drg install dwarf-builds` | With mint and the game closed: adds the pak to the active mint profile. |
+| `drg release dwarf-builds` | Zips the pak into `Release/dwarfbuilds-<version>.zip`. |
 
 The Blueprints live as code in `Tools/dwarfbuilds`; edit them there, not in the editor. Generated assets are not
 in git.
 
-The website's game data comes from the installed game: `python Tools/dwarfbuilds_export.py --game <DRG folder>`
-reads the game's pak and writes `Web/public/data` and `Web/public/img`.
+The website's game data comes from the installed game: `python Tools/dwarfbuilds_export.py` (in the workspace;
+`--game <DRG folder>` picks another install) reads the game's pak and writes `Web/public/data` and
+`Web/public/img`.
 
 ## Credits
 
