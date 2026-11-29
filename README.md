@@ -6,7 +6,7 @@
 
 Deep Rock Galactic mod: see your whole team's builds in game and share them as build codes.
 
-Builds are shared on the Dwarf Builds website, [byrodi/dwarf-builds-web](https://github.com/byrodi/dwarf-builds-web),
+Share builds at [dwarfbuilds.rodi.sh](https://dwarfbuilds.rodi.sh). The site source is [byrodi/dwarf-builds-web](https://github.com/byrodi/dwarf-builds-web),
 included here as the `Web` submodule.
 
 ![The class selection screen with Dwarf Builds: the team's builds on the left, your own on the right](.github/images/cover.jpg)

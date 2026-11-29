@@ -17,7 +17,7 @@ MOD_AUTHOR = MANIFEST.author
 DEV = os.environ.get("DWARFBUILDS_DEV", "") == "1"
 MOD_VERSION = MANIFEST.version + ("-dev" if DEV else "")
 CODE_VERSION = "DB1"  # first field of a build code
-SITE_URL = "https://dwarfbuilds.pages.dev"   # the website (BROWSE, PUBLISH MY BUILD, OPEN IN BROWSER)
+SITE_URL = "https://dwarfbuilds.rodi.sh"   # the website (BROWSE, PUBLISH MY BUILD, OPEN IN BROWSER)
 
 MOD = "/Game/_DwarfBuilds/"
 UI = MOD + "UI/"
