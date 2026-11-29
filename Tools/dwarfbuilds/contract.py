@@ -65,7 +65,7 @@ ASSETS = {
     # it ticks only while the pointer is out (and for the moment it fades).
     SCANITEM: ("widget", USERWIDGET, "scan"),
     SCAN: ("widget", USERWIDGET, "scan"),
-    # The mod's own settings, saved in slot common.SAVE_SLOT: MoreInfo and OpenKey (see DB_Data).
+    # The mod's own settings, saved in slot common.SAVE_SLOT (see DB_Data).
     SETTINGS: ("blueprint", "/Script/Engine.SaveGame", "data"),
     DATA: ("blueprint", ACTOR, "data"),
     SHARE: ("blueprint", ACTOR, "data"),
@@ -96,7 +96,7 @@ PUBLIC = {
         # PerksOf_Share: the host's DB_PerkShare_v1 once a client found it (None on the host and before that).
         # Revision: counts the builds ApplyCode wrote into the save. A column compares both with what it last drew.
         "variables": [obj("HexBg", TEXTURE), obj("HexOutline", TEXTURE), obj("PerksOf_Share", cls(SHARE)),
-                      t("Revision", I)],
+                      t("Revision", I), obj("ScanUI", cls(SCAN))],
         "functions": [
             # The local player's FSDPlayerState, or None.
             {"name": "LocalPS", "outputs": [obj("PS", PS)]},
@@ -177,6 +177,8 @@ PUBLIC = {
             {"name": "OpenKey", "outputs": [t("Key", "struct", KEY)]},
             # Sets it and saves the slot (SaveGameToSlot).
             {"name": "SetOpenKey", "inputs": [t("Key", "struct", KEY)]},
+            {"name": "ScanEnabled", "outputs": [t("On", B)]},
+            {"name": "SetScanEnabled", "inputs": [t("On", B)]},
             # Every DB_Tip created registers itself here (once), so a toggle reaches tips already made and HideTips
             # can hide them all.
             {"name": "RegisterTip", "inputs": [obj("Tip", cls(TIP))]},
@@ -275,7 +277,8 @@ PUBLIC = {
         {"name": "SelectPlayer", "inputs": [t("PlayerIndex", I)]},
         # From the take dialog when it closes.
         {"name": "CloseTake"}]},
-    SETTINGS: {"variables": [t("MoreInfo", B, default="false"), t("OpenKey", "struct", KEY, default=DEFAULT_KEY)],
+    SETTINGS: {"variables": [t("MoreInfo", B, default="false"), t("OpenKey", "struct", KEY, default=DEFAULT_KEY),
+                            t("ScanEnabled", B, default="true")],
                "functions": []},
     HUBPAGE: {"variables": [], "functions": []},
     HUBMOD: {"variables": [], "functions": []},
@@ -287,7 +290,8 @@ PUBLIC = {
                                     t("WithOc", B)]}]},
     SCAN: {"variables": [obj("Data", cls(DATA))], "functions": [
         # The laser pointer was taken out (Pointer: the local player's ALaserPointerItem) or put away (None).
-        {"name": "Point", "inputs": [obj("Pointer", LASERPOINTER)]}]},
+        {"name": "Point", "inputs": [obj("Pointer", LASERPOINTER)]},
+        {"name": "RefreshScan"}]},
     CORE: {"variables": [], "functions": []},
     INIT_SPACERIG: {"variables": [], "functions": []},
     INIT_CAVE: {"variables": [], "functions": []},

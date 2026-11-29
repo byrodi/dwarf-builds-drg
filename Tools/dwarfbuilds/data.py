@@ -5,7 +5,7 @@ timer: it shares the local player's build when it changes (game events, see DB_B
 BeginPlay loads the mod's settings (DB_Settings, save slot SAVE_SLOT) and starts async loads of the hexagon and
 overclock frame textures (no hitch). It also keeps the list of tooltips (RegisterTip) for the "more info" toggle
 and HideTips.
-DB_Settings: the mod's SaveGame. Only its public MoreInfo and OpenKey (contract); nothing is added here.
+DB_Settings: the mod's SaveGame. Its fields are declared in contract.py.
 DB_PerkShare_v1: replicated perk table. Spawned on the server only; every 3 s it collects the equipped perks of
 all players, so clients can show them (the game replicates no perks to clients). Its replicated layout is exactly
 as 0.1.0 shipped it, for clients on 0.1.0. The timer runs only while some other player has sent no build
@@ -30,7 +30,7 @@ BPForge has no local variables: each function keeps its temporaries in private m
 <Function>_<Name>. Pure nodes run again at every use (also inside loops), so arrays that loops read are stored in a
 variable first. Object inputs are checked before native code gets them.
 """
-from dwarfbuilds.common import DEFAULT_KEY, KEY  # noqa: E402
+from dwarfbuilds.common import DEFAULT_KEY, KEY, SCAN  # noqa: E402
 from dwarfbuilds.common import (ACTOR, CHARID, CHARSAVE, CODE_VERSION, DATA, FSD, GAMESTATE, GEARCOMP, GFL, GS, GUID,
                                INVLIST, ITEMDATA, ITEMID, ITEMLOADOUT, KARR, KMAP, KML, KSL, KSTR, KTXT, LFL, LINEAR,
                                LINK,
@@ -1335,6 +1335,37 @@ def g_set_open_key():
     return g.data()
 
 
+def g_scan_enabled():
+    """The scan is on by default, including for saves made before the toggle existed."""
+    g = D()
+    settings = g.var("Settings")
+    g.br("brSettings", g.valid(settings))
+    g.put("default", "ScanEnabled_On", "true")
+    g.put("read", "ScanEnabled_On", g.var("ScanEnabled", SETTINGS_C, settings))
+    g.flow("entry", "default", "brSettings", "read", "result")
+    g.flow("brSettings.else", "result")
+    g.out("On", g.var("ScanEnabled_On"))
+    return g.data()
+
+
+def g_set_scan_enabled():
+    g = D()
+    settings = g.var("Settings")
+    g.br("brHave", g.valid(settings))
+    g.do("load", "LoadSettings")
+    g.br("brSettings", g.valid(settings))
+    g.node("set", "set", var="ScanEnabled", **{"class": SETTINGS_C})
+    g.link(raw(settings), "set.self")
+    g.pins("set", {"ScanEnabled": "@entry.On"})
+    g.do("save", GS + ":SaveGameToSlot", SaveGameObject=settings, SlotName=SAVE_SLOT, UserIndex="0")
+    scan = g.var("ScanUI")
+    g.br("brScan", g.valid(scan))
+    g.do("refresh", cls(SCAN) + ":RefreshScan", target=scan)
+    g.flow("entry", "brHave", "brSettings", "set", "save", "brScan", "refresh")
+    g.flow("brHave.else", "load", "brSettings")
+    return g.data()
+
+
 def g_live_tip():
     """The tip of a TipRefs entry; None when it is gone (collected) or pending kill."""
     g = D()
@@ -2353,7 +2384,7 @@ def _data_members():
         # Registered tips (soft references: they do not keep a tip alive).
         t("TipRefs", "softobject", OBJECT, array=True), t("RegisterTip_Keep", "softobject", OBJECT, array=True),
         t("ToggleMoreInfo_Refs", "softobject", OBJECT, array=True), t("ToggleMoreInfo_On", B), t("MoreInfo_On", B),
-        t("OpenKey_Key", "struct", KEY),
+        t("OpenKey_Key", "struct", KEY), t("ScanEnabled_On", B),
         # The mod's settings (LoadSettings at BeginPlay).
         obj("Settings", SETTINGS_C),
         obj("LiveTip_Obj", OBJECT), obj("LiveTip_Tip", TIP_C),
@@ -2454,7 +2485,8 @@ def graphs():
         "ItemTip": g_item_tip(), "UpgradeTip": g_upgrade_tip(), "OverclockTip": g_overclock_tip(),
         "PerkTip": g_perk_tip(), "CanTake": g_can_take(), "SlotInfo": g_slot_info(), "ApplyCode": g_apply_code(),
         "MoreInfo": g_more_info(), "ToggleMoreInfo": g_toggle_more_info(),
-        "OpenKey": g_open_key(), "SetOpenKey": g_set_open_key(), "RegisterTip": g_register_tip(),
+        "OpenKey": g_open_key(), "SetOpenKey": g_set_open_key(),
+        "ScanEnabled": g_scan_enabled(), "SetScanEnabled": g_set_scan_enabled(), "RegisterTip": g_register_tip(),
         "HideTips": g_hide_tips(), "LiveTip": g_live_tip(), "LoadSettings": g_load_settings(),
         "LinkFor": g_link_for(), "ShareScan": g_share_scan(), "Reindex": g_reindex(), "SendOwn": g_send_own(),
         "HostSync": g_host_sync(), "LinkChanged": g_link_changed(),

@@ -148,13 +148,23 @@ def scan_members():
 
 def g_scan_point():
     """Out: the layer is drawn again (its Tick runs). Away: the scan lets go; the Tick fades it and collapses the
-    layer when nothing is left."""
+    layer when nothing is left. When disabled, keep the pointer for re-enabling but collapse immediately."""
     g = G()
-    keep = [g.put("Pointer", "@entry.Pointer"), g.put("On", g.valid(g.v("Pointer"))), g.put("Cand"),
-            g.put("CandT", "0")]
+    keep = [g.put("Pointer", "@entry.Pointer"), g.put("Cand"), g.put("CandT", "0")]
+    enabled = g.f(cls(DATA) + ":ScanEnabled", target=g.v("Data"))
+    allowed = g.br("@%s.On" % enabled)
     out = g.br(g.v("On"))
-    g.flow("entry", *keep, out, g.set_vis(g.me(), "HitTestInvisible"))
+    g.flow("entry", *keep, enabled, allowed, g.put("On", g.valid(g.v("Pointer"))), out,
+           g.set_vis(g.me(), "HitTestInvisible"))
     g.flow(out + ".else", g.put("Locked", "false"))
+    g.flow(allowed + ".else", g.put("On", "false"), g.put("Locked", "false"), g.put("Target"),
+           g.f("HideAll"), g.set_vis(g.me(), "Collapsed"))
+    return g.data()
+
+
+def g_scan_refresh():
+    g = G()
+    g.flow("entry", g.f("Point", Pointer=g.v("Pointer")))
     return g.data()
 
 
@@ -332,6 +342,7 @@ def members():
 def graphs():
     return {
         SCANITEM: {"Show": g_item_show()},
-        SCAN: {"Point": g_scan_point(), "Lock": g_scan_lock(), "Fill": g_scan_fill(), "HideAll": hexscan.g_hide_all(STATIONS),
+        SCAN: {"Point": g_scan_point(), "RefreshScan": g_scan_refresh(), "Lock": g_scan_lock(),
+               "Fill": g_scan_fill(), "HideAll": hexscan.g_hide_all(STATIONS),
                "EventGraph": g_scan_events()},
     }

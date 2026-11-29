@@ -29,7 +29,7 @@ game sends. Lobbies can mix this version, 0.1.0 and players without the mod.
 ## Screenshots
 
 **Loadout scan (laser pointer).** Hold the pointer on a teammate: their weapons with overclocks, grenade and perks
-float around them in their class colour.
+float around them in their class colour. To turn this off, clear **LOADOUT SCAN** on the Dwarf Builds page in Mod Hub.
 
 ![The loadout scan: a Driller under the laser pointer with Cryo Cannon, Colette Wave Cooker and Impact Axe floating around them](.github/images/loadout-scan.jpg)
 
@@ -53,7 +53,7 @@ in the Steam overlay.
 
 ## Installation
 
-Subscribe on [mod.io](https://mod.io/g/drg/m/dwarf-builds), or download `dwarfbuilds-0.5.0.zip` from the
+Subscribe on [mod.io](https://mod.io/g/drg/m/dwarf-builds), or download `dwarfbuilds-0.6.0.zip` from the
 [latest release](https://github.com/byrodi/dwarf-builds-drg/releases/latest) and add it to
 [mint](https://github.com/trumank/mint) as a local mod, then install the profile. Or build it from source (below).
 

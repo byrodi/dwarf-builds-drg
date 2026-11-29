@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-29
+
+### Added
+
+- You can turn the laser pointer loadout scan on or off in Mod Hub. It starts enabled and remembers your choice.
+
 ## [0.5.0] - 2026-11-28
 
 ### Fixed
@@ -74,7 +80,8 @@ version takes from their rewrite of the mod.
 - Mod Hub page to change the key that opens the window.
 - Works on the release game and on the experimental branch.
 
-[unreleased]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.5.0...HEAD
+[unreleased]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.2.0...v0.3.0

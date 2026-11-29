@@ -1,4 +1,4 @@
-"""Mod Hub integration: DB_Hub (registers the mod) and DB_HubPage (its page: the window's hotkey).
+"""Mod Hub integration: DB_Hub registers the mod and DB_HubPage shows its settings.
 
 Mod Hub is another mod. DB_Mod spawns DB_Hub only when Mod Hub's IHubMod interface can be loaded, and it loads
 DB_Hub by path, so without Mod Hub nothing here is ever loaded. Mod Hub asks DB_Hub for its pages (GetModPages)
@@ -7,8 +7,10 @@ and shows DB_HubPage inside its own window.
 The page: the hotkey (an InputKeySelector; keyboard keys only, no modifiers), RESET TO B, and one line that answers
 every change. Mouse buttons, Escape and E are refused (the window uses Escape and E itself). A change is saved at
 once (DB_Data.SetOpenKey) and the next press of the new key opens the window.
+The loadout scan checkbox controls the laser pointer overlay and saves its state immediately.
 """
 from drgkit.bp.modhub import g_container_mode, g_mod_info, g_page_info, iface  # noqa: F401
+from drgkit.bp.ui import check_box
 from dwarfbuilds.common import (BODY, CARBON, DATA, DEFAULT_KEY, GS, HUBMOD, HUBPAGE, KEY, KML, KSTR, KTXT,
                                 LIGHT_TEXT, MOD_AUTHOR, MOD_NAME, MOD_VERSION, ORANGE, RIFT, UMG, DARK, Graph, box, cls,
                                 font, game_button, hslot, margin, press_feedback, ref, slate, t, text, vslot, w)
@@ -71,6 +73,12 @@ def page_tree():
              slot=vslot(pad=(0, 2, 0, 0))),
         row,
         text("KeyNote", HINT, BODY, 18, LIGHT_TEXT, var=True, wrap=True, slot=vslot(pad=(240, 10, 0, 0))),
+        w("HorizontalBox", "ScanRow", slot=vslot(pad=(0, 18, 0, 0)), children=[
+            box("ScanLabelBox", 240, slot=hslot(), child=text("ScanLabel", "LOADOUT SCAN", CARBON, 16, LIGHT_TEXT)),
+            check_box("ScanCheck", checked=True, slot=hslot()),
+        ]),
+        text("ScanHint", "Show a teammate's loadout when you aim the laser pointer at them.", BODY, 18, LIGHT_TEXT,
+             wrap=True, slot=vslot(pad=(240, 10, 0, 0))),
     ]
     return w("ScrollBox", "Root", children=[
         w("VerticalBox", "Rows", slot={"Padding": margin(24, 20, 24, 20)}, children=rows)])
@@ -112,11 +120,21 @@ def g_page_note():
 
 def g_page_events():
     g = Graph()
-    # Opened: the saved key and the hint.
+    # Opened: show the saved key and scan setting.
     g.node("opened", "event", name="HubPageOpened", **{"class": iface("IHubPageWidget")})
     g.call("showOpen", "ShowKey")
     g.call("hintOpen", "Note", Note=HINT, Colour="(R=0.85,G=0.76,B=0.55,A=1.0)")
-    g.flow("opened", "showOpen", "hintOpen")
+    scan_data = g.get("dataForScan", "Data")
+    valid(g, "scanData", scan_data)
+    g.call("scanEnabled", cls(DATA) + ":ScanEnabled", target=ref(scan_data))
+    wcall(g, "showScan", "ScanCheck", "CheckBox:SetIsChecked", InIsChecked=ref("scanEnabled.On"))
+    g.flow("opened", "showOpen", "hintOpen", "brScanData", "scanEnabled", "showScan")
+
+    g.node("scanChanged", "boundevent", widget="ScanCheck", name="OnCheckStateChanged")
+    g.call("findScanData", "FindData")
+    valid(g, "scanChangeData", scan_data)
+    g.call("setScan", cls(DATA) + ":SetScanEnabled", target=ref(scan_data), On=ref("scanChanged.bIsChecked"))
+    g.flow("scanChanged", "findScanData", "brScanChangeData", "setScan")
 
     # A key was picked: refuse mouse buttons, Escape, E and nothing; else save it.
     g.node("picked", "boundevent", widget="KeyPick", name="OnKeySelected")
