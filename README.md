@@ -15,6 +15,7 @@ included here as the `Web` submodule.
 
 - Press B to see every player's weapons, upgrades, overclocks, equipment and perks. With
   [Mod Hub](https://mod.io/g/drg/m/mod-hub) the key can be changed on the mod's page there.
+- Each build card shows the equipped grenade and both pickaxe upgrade tiers.
 - The class selection screen shows your team's builds next to yours.
 - Hold the laser pointer on a teammate: their weapons, overclocks, grenade and perks float around them.
 - Copy any build as a short code, or paste one to preview it.
@@ -53,7 +54,7 @@ in the Steam overlay.
 
 ## Installation
 
-Subscribe on [mod.io](https://mod.io/g/drg/m/dwarf-builds), or download `dwarfbuilds-0.6.1.zip` from the
+Subscribe on [mod.io](https://mod.io/g/drg/m/dwarf-builds), or download `dwarfbuilds-0.7.0.zip` from the
 [latest release](https://github.com/byrodi/dwarf-builds-drg/releases/latest) and add it to
 [mint](https://github.com/trumank/mint) as a local mod, then install the profile. Or build it from source (below).
 

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-30
+
+### Added
+
+- Build cards now show both pickaxe upgrade tiers below the grenade. Hover over an upgrade to see its details.
+
 ## [0.6.1] - 2026-11-29
 
 ### Changed
@@ -86,7 +92,8 @@ version takes from their rewrite of the mod.
 - Mod Hub page to change the key that opens the window.
 - Works on the release game and on the experimental branch.
 
-[unreleased]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.6.1...HEAD
+[unreleased]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.4.0...v0.5.0

@@ -41,6 +41,8 @@ TAKE = UI + "DB_TakeDialog"
 COLUMN = UI + "DB_Column"
 CARD = UI + "DB_WeaponCard"
 GEAR = UI + "DB_GearRow"
+GRENADE_CARD = UI + "DB_GrenadeCard"
+PICKAXE_CARD = UI + "DB_PickaxeCard"
 CELL = UI + "DB_UpgCell"
 PERK = UI + "DB_PerkTile"
 TIP = UI + "DB_Tip"
@@ -105,8 +107,8 @@ SLOT_CATEGORY = {"PrimaryWeapon": 0, "SecondaryWeapon": 1, "TraversalTool": 2, "
 SLOT_LIST = {"PrimaryWeapon": "PrimaryWeapons", "SecondaryWeapon": "SecondaryWeapons", "TraversalTool": "TraversalTools",
              "ClassTool": "ClassTools", "Armor": "Armors", "Grenade": "Grenades",
              "MiningTool": "MiningTools"}  # UInventoryList arrays
-GEAR_LABELS = ["TRAVERSAL", "SUPPORT", "ARMOR", "GRENADE"]  # code slots 2..5 (the column's gear cards)
-SHOWN_SLOTS = 6   # code slots 0..5 are shown in a column; slot 6 (pickaxe) is only in the code and TAKE BUILD
+GEAR_LABELS = ["TRAVERSAL", "SUPPORT", "ARMOR", "GRENADE", "MELEE"]
+SHOWN_SLOTS = 2 + len(GEAR_LABELS)
 
 # Perk IDs of the build code: ID = position in Tools/dwarfbuilds/perk_ids.json + 1 (frozen, append-only; the website
 # uses the same file). Read when the spec is made and baked into DB_Data as a literal list of asset names.

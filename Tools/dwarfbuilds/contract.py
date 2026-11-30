@@ -30,7 +30,7 @@ same format (Docs/dwarfbuilds-site.md section 1; shared test vectors in Web/test
   Readers ignore extra digits/parts and treat missing ones as 0, so a code stays readable after a game update.
   Valid = DB1, a known class and at least one part whose item index is above 0. Characters: A-Z 0-9 : - .
 """
-from dwarfbuilds.common import (CARD, CELL, CHARID, CHIP, COLUMN, CORE, DATA, GEAR, INIT_CAVE, INIT_SPACERIG, ITEMID,
+from dwarfbuilds.common import (CARD, CELL, CHARID, CHIP, COLUMN, CORE, DATA, GEAR, GRENADE_CARD, PICKAXE_CARD, INIT_CAVE, INIT_SPACERIG, ITEMID,
                                LINEAR, OVERCLOCK, PERK, PERKASSET, PS, SHARE, SLOTBTN, TAKE, TEXTURE, TIP, UPGRADE,
                                USERWIDGET, WINDOW, WINDOWWIDGET, cls, t)
 from dwarfbuilds.common import DEFAULT_KEY, HUBMOD, HUBPAGE, KEY, LINK, MODHUB, SELECT, SETTINGS
@@ -41,7 +41,7 @@ ACTOR = "/Script/Engine.Actor"
 # Declaration order: a widget tree may only contain mod widgets declared before it.
 # Graphs are built in this order too: DB_Data calls DB_BuildShare_v2's Server_SetCode, a custom event, which exists
 # only once that asset's graphs are compiled, so LINK comes before DATA.
-DECLARE_ORDER = [TIP, CELL, PERK, CARD, GEAR, COLUMN, CHIP, SLOTBTN, TAKE, WINDOW, SELECT, SCANITEM, SCAN, SETTINGS,
+DECLARE_ORDER = [TIP, CELL, PERK, CARD, GEAR, GRENADE_CARD, PICKAXE_CARD, COLUMN, CHIP, SLOTBTN, TAKE, WINDOW, SELECT, SCANITEM, SCAN, SETTINGS,
                  LINK, DATA, SHARE, HUBPAGE, HUBMOD, CORE, INIT_SPACERIG, INIT_CAVE]
 
 ASSETS = {
@@ -51,6 +51,8 @@ ASSETS = {
     PERK: ("widget", USERWIDGET, "widgets"),
     CARD: ("widget", USERWIDGET, "widgets"),
     GEAR: ("widget", USERWIDGET, "widgets"),
+    GRENADE_CARD: ("widget", USERWIDGET, "widgets"),
+    PICKAXE_CARD: ("widget", USERWIDGET, "widgets"),
     COLUMN: ("widget", USERWIDGET, "widgets"),
     CHIP: ("widget", USERWIDGET, "shell"),
     SLOTBTN: ("widget", USERWIDGET, "shell"),
@@ -296,3 +298,6 @@ PUBLIC = {
     INIT_SPACERIG: {"variables": [], "functions": []},
     INIT_CAVE: {"variables": [], "functions": []},
 }
+
+PUBLIC[GRENADE_CARD] = PUBLIC[GEAR]
+PUBLIC[PICKAXE_CARD] = PUBLIC[GEAR]

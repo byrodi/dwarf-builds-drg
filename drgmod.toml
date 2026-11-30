@@ -1,7 +1,7 @@
 # Dwarf Builds: manifest for drg-toolkit (drg build dwarf-builds, drg pack dwarf-builds ...).
 id = "dwarf-builds"
 name = "Dwarf Builds"           # shown in Mod Hub
-version = "0.6.1"               # the only place of the version; Tools/dwarfbuilds/common.py reads it
+version = "0.7.0"               # the only place of the version; Tools/dwarfbuilds/common.py reads it
 author = "rodionmasalov"
 folder = "_DwarfBuilds"         # /Game/_DwarfBuilds: never rename (replicated actors, settings)
 prefix = "DB_"

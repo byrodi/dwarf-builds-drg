@@ -17,7 +17,7 @@ from drgkit.bp.ui import srgb
 from dwarfbuilds.common import press_feedback  # noqa: E402
 from dwarfbuilds.common import LINK as BUILD_LINK  # noqa: E402  (LINK is a colour here)
 from dwarfbuilds.common import (ACTOR, BLACK_TEXT, BODY, CARBON, CARD, CELL, CHARID, COLUMN, DARK, DATA, FRONTEND,
-                               GEAR, GEAR_LABELS, GFL, GS, ITEMID, KARR, KML, KSL, KSTR, KTXT, LIGHT_TEXT, LINEAR,
+                               GEAR, GEAR_LABELS, GRENADE_CARD, PICKAXE_CARD, GFL, GS, ITEMID, KARR, KML, KSL, KSTR, KTXT, LIGHT_TEXT, LINEAR,
                                ORANGE, ORANGE_LIGHT, OVERCLOCK, PERK, PERK_ACTIVE, PERK_PASSIVE, PERK_PROF,
                                PERKASSET, PERKITEM, PS, RIFT, SAVEGAME, SELECTION, SGSC, SHARE, SHOWN_SLOTS, TEXTURE,
                                TIP,
@@ -883,28 +883,77 @@ def g_card_events():
 
 # ----------------------------------------------------------------------------- DB_GearRow (a gear card)
 
-def gear_tree():
+def gear_tree(tiers=GEAR_TIERS, pickaxe=False):
     """Gear card 206x188 (traversal, support, armor or grenade): label, item name, then the upgrade grid exactly
     like the weapon card's (up to 4 tiers x 3 options, cells 44x29, grid 142x128), all left aligned 12 px from the
     edge. An item with no tiers (grenade) shows its picture there instead (142x128, left aligned), with the item
     tooltip on hover. 188 = rule 3 + label 19 + name 24 + 2 + grid 128 + 12; 182 wide inside (12 each side)."""
     pad = GEAR_PAD
-    label = capbox("LabelBox", text("LabelText", "", CARBON, F_GEAR_LABEL, DIM, var=True), CARBON, F_GEAR_LABEL,
+    body_h = tiers * CELL_H + (tiers - 1) * CELL_GAP_Y
+    card_h = 3 + GEAR_LABEL_H + GEAR_NAME_H + GEAR_GRID_TOP + body_h + pad
+    label = capbox("LabelBox", text("LabelText", "", CARBON, F_GEAR_LABEL, DIM, var=True, justify="Right" if pickaxe else None), CARBON, F_GEAR_LABEL,
                    GEAR_LABEL_H, top=GEAR_LABEL_TOP, slot=vslot(pad=(pad, 0, pad, 0)))
-    name = capbox("NameBox", clipped(text("NameText", "", RIFT, F_GEAR_NAME, WHITE, var=True)), RIFT, F_GEAR_NAME,
+    name = capbox("NameBox", clipped(text("NameText", "", RIFT, F_GEAR_NAME, WHITE, var=True, justify="Right" if pickaxe else None)), RIFT, F_GEAR_NAME,
                   GEAR_NAME_H, top=GEAR_NAME_TOP, slot=vslot(pad=(pad, 0, pad, 0)))
-    grid = props(vbox("Grid", grid_rows("G", "GBox", "GL", GEAR_TIERS), var=True), Visibility="Hidden")
-    grid["slot"] = oslot("HAlign_Left", "VAlign_Top")
-    pic = silhouette("Pic", GRID_W, GEAR_BODY_H, var=False, halign="HAlign_Left")
+    groups = grid_rows("G", "GBox", "GL", tiers)
+    grid = props(vbox("Grid", groups, var=True, slot=oslot("HAlign_Left", "VAlign_Top")), Visibility="Hidden")
+    pic = silhouette("Pic", GRID_W, body_h, var=False, halign="HAlign_Left")
     pic["slot"] = content_slot()
     pic_btn = props(button("PicBtn", pic, slot=oslot("HAlign_Left", "VAlign_Top"), **TRANSPARENT),
                     Visibility="Collapsed")
-    body = box("BodyBox", height=GEAR_BODY_H, slot=vslot(pad=(pad, GEAR_GRID_TOP, pad, 0)),
-               child=overlay("BodyStack", [grid, pic_btn]))
-    rows = vbox("Rows", [rule("Rule"), label, name, body])
+    stack = overlay("BodyStack", [grid, pic_btn])
+    if pickaxe:
+        # Both tiers share the icon column. The header keeps the other gear cards' inset.
+        body = box("BodyBox", GRID_W, body_h, child=stack,
+                   slot=oslot("HAlign_Left", "VAlign_Center", (pad, 0, 0, 0)))
+        label["slot"] = name["slot"] = vslot()
+        headings = box("TitleBox", GEAR_W - 2 * pad - CELL_W - CELL_GAP_X, child=vbox("Headings", [label, name]),
+                       slot=oslot("HAlign_Right", "VAlign_Top", (0, 0, pad, 0)))
+        rows = vbox("Rows", [rule("Rule"), overlay("Content", [headings, body], slot=vslot(True))])
+        card_h = HALF_GEAR_H
+    else:
+        body = box("BodyBox", height=body_h, child=stack, slot=vslot(pad=(pad, GEAR_GRID_TOP, pad, 0)))
+        rows = vbox("Rows", [rule("Rule"), label, name, body])
     assert 3 + GEAR_LABEL_H + GEAR_NAME_H + GEAR_GRID_TOP + GEAR_BODY_H + pad == GEAR_H
     assert GRID_W <= GEAR_W - 2 * pad
-    return box("Root", GEAR_W, GEAR_H, child=border("Bg", PANEL, child=rows))
+    return box("Root", GEAR_W, card_h, child=border("Bg", PANEL, child=rows))
+
+
+def gear_tip_vars():
+    return [t("GearItem", "object", ITEMID), t("ItemTip", "object", cls(TIP)), t("ItemTipFor", "object", ITEMID)]
+
+
+HALF_GEAR_H = (GEAR_H - GAP) // 2
+assert 2 * HALF_GEAR_H + GAP == GEAR_H
+
+
+def grenade_tree():
+    icon_size = 72
+    name_w = GEAR_W - 2 * GEAR_PAD - icon_size - 4
+    label = capbox("LabelBox", text("Label", "GRENADE", CARBON, F_GEAR_LABEL, DIM, justify="Right"), CARBON, F_GEAR_LABEL,
+                   GEAR_LABEL_H, top=GEAR_LABEL_TOP)
+    title = props(text("NameText", "", RIFT, F_GEAR_NAME, WHITE, var=True, justify="Right"), WrapTextAt=str(name_w))
+    name = box("NameBox", name_w, child=title)
+    headings = vbox("Headings", [label, name], slot=oslot("HAlign_Right", "VAlign_Top", (0, 0, GEAR_PAD, 0)))
+    icon = silhouette("Pic", icon_size, icon_size, var=False, halign="HAlign_Center")
+    icon["slot"] = content_slot()
+    btn = button("PicBtn", icon, slot=oslot("HAlign_Left", "VAlign_Center", (GEAR_PAD, 0, 0, 0)), **TRANSPARENT)
+    rows = vbox("Rows", [rule("Rule"), overlay("Content", [headings, btn], slot=vslot(True))])
+    return box("Root", GEAR_W, HALF_GEAR_H, child=border("Bg", PANEL, child=rows))
+
+
+def g_grenade_show():
+    g = G()
+    item = "@entry.Item"
+    valid = g.br(g.and_(g.valid(item), g.valid(g.v("Data"))))
+    visual = g.f(cls(DATA) + ":ItemVisual", target=g.v("Data"), Item=item)
+    g.flow("entry", g.put("GearItem", item), g.tooltip(g.v("PicBtn")), g.put("ItemTipFor"), valid, visual,
+           g.set_text("NameText", "@%s.Name" % visual), g.set_text_colour("NameText", WHITE),
+           g.set_image("PicFill", "@%s.Fill" % visual, match=True), g.set_image("PicLine", "@%s.Line" % visual, match=True),
+           g.set_vis(g.v("PicLine"), "HitTestInvisible"), g.set_vis(g.v("PicFill"), "HitTestInvisible"))
+    g.flow(valid + ".else", g.set_text("NameText", "UNKNOWN"), g.set_text_colour("NameText", DIM),
+           g.set_vis(g.v("PicLine"), "Hidden"), g.set_vis(g.v("PicFill"), "Hidden"))
+    return g.data()
 
 
 def gear_members():
@@ -912,21 +961,20 @@ def gear_members():
         t("GearCellList", "object", cls(CELL), array=True),
         t("GearLinkList", "object", UMG + "Image", array=True),   # tier row lines, the same index as GearCellList
         t("GearOpts", "object", UPGRADE, array=True),
-        t("GearItem", "object", ITEMID),
-        t("ItemTip", "object", cls(TIP)), t("ItemTipFor", "object", ITEMID),
+        *gear_tip_vars(),
     ], "functions": []}
 
 
-def g_gear_show():
+def g_gear_show(tiers=GEAR_TIERS):
     """Label and name; then the tier grid (cell [tier, option] hidden when the tier or option does not exist, chosen
     when Choices[tier] = option + 1), or the picture for an item with no tiers. Unknown item: UNKNOWN, nothing else."""
     g = G()
     item = "@entry.Item"
     # The 12 cells and their row lines as arrays (tier * 3 + option), made on the first Show.
     first = g.br(g.eq(g.length(g.v("GearCellList")), "0"))
-    g.node("cells", "makearray", n=GEAR_TIERS * 3)
-    g.node("links", "makearray", n=GEAR_TIERS * 3)
-    for i in range(GEAR_TIERS * 3):
+    g.node("cells", "makearray", n=tiers * 3)
+    g.node("links", "makearray", n=tiers * 3)
+    for i in range(tiers * 3):
         g.link(unref(g.v("G%d%d" % (i // 3, i % 3))), "cells.[%d]" % i)
         g.link(unref(g.v("GL%d%d" % (i // 3, i % 3))), "links.[%d]" % i)
     keep = [g.put("GearCellList", "@cells.Array"), g.put("GearLinkList", "@links.Array")]
@@ -955,7 +1003,7 @@ def g_gear_show():
     g.flow(br_tiers + ".else", *pic_on)
     g.flow(br_known + ".else", *unknown)
 
-    g.for_range("tiers", "0", str(GEAR_TIERS - 1))
+    g.for_range("tiers", "0", str(tiers - 1))
     tier = "@tiers.Index"
     br_tier = g.br(g.lt(tier, g.length("@entry.Choices")))
     options = g.f(cls(DATA) + ":TierOptions", target=g.v("Data"), Item=item, Tier=tier)
@@ -1019,13 +1067,17 @@ def column_tree():
     ], slot=vslot(True, (12, 0, 12, 0)))
     header = panel("Head", HEAD_H, header_row, None, rule_name="ClassRule", rule_var=True)
 
-    # Gear area 418x382: 2x2 gear cards 206x188, 6 apart both ways. Code slots 2..5 = Gear1..Gear4.
+    # Grenade and pickaxe share the space beside armor.
     def gear_card(name, left):
         return w(cls(GEAR), name, True, slot=hslot(pad=(left, 0, 0, 0)))
 
+    utility = vbox("Utility", [
+        w(cls(GRENADE_CARD), "Gear4", True),
+        w(cls(PICKAXE_CARD), "Gear5", True, slot=vslot(pad=(0, GAP, 0, 0))),
+    ], slot=hslot(pad=(GAP, 0, 0, 0)))
     gear = box("GearArea", height=GEAR_AREA_H, slot=gap, child=vbox("GearGrid", [
         hbox("GearTop", [gear_card("Gear1", 0), gear_card("Gear2", GAP)]),
-        hbox("GearBottom", [gear_card("Gear3", 0), gear_card("Gear4", GAP)], slot=vslot(pad=(0, GAP, 0, 0))),
+        hbox("GearBottom", [gear_card("Gear3", 0), utility], slot=vslot(pad=(0, GAP, 0, 0))),
     ]))
 
     def perk_tile(name, left_gap):
@@ -1107,7 +1159,7 @@ def g_column_push_data():
     steps = []
     perks = [(name, PERK) for names in PERK_TILES for name in names]
     for name, owner in [("Card1", CARD), ("Card2", CARD), ("Gear1", GEAR), ("Gear2", GEAR), ("Gear3", GEAR),
-                        ("Gear4", GEAR)] + perks:
+                        ("Gear4", GRENADE_CARD), ("Gear5", PICKAXE_CARD)] + perks:
         steps.append(g.put("Data", g.v("Data"), cls(owner), g.v(name)))
     g.flow("entry", *steps)
     return g.data()
@@ -1129,8 +1181,7 @@ def g_column_header():
 
 
 def g_column_build():
-    """Code slots 0 and 1 go to the weapon cards, 2 to 5 to the gear cards. An unknown slot shows as UNKNOWN.
-    Slot 6 (pickaxe) is not shown: the column has no room for a fifth gear card (common.SHOWN_SLOTS)."""
+    """Decode both weapons and all five gear slots."""
     g = G()
     steps = []
     for slot in range(SHOWN_SLOTS):
@@ -1141,7 +1192,8 @@ def g_column_build():
             show = g.f(cls(CARD) + ":Show", target=g.v("Card%d" % (slot + 1)), Item=item, Choices=out("Choices"),
                        Overclock=out("Overclock"), UnknownOc=out("UnknownOc"))
         else:
-            show = g.f(cls(GEAR) + ":Show", target=g.v("Gear%d" % (slot - 1)), Label=GEAR_LABELS[slot - 2], Item=item,
+            owner = (GEAR, GEAR, GEAR, GRENADE_CARD, PICKAXE_CARD)[slot - 2]
+            show = g.f(cls(owner) + ":Show", target=g.v("Gear%d" % (slot - 1)), Label=GEAR_LABELS[slot - 2], Item=item,
                        Choices=out("Choices"))
         steps += [decoded, show]
     g.flow("entry", *steps)
@@ -1436,12 +1488,12 @@ def g_column_events():
 
 def trees():
     return {TIP: tip_tree(), CELL: cell_tree(), PERK: perk_tree(), CARD: card_tree(), GEAR: gear_tree(),
-            COLUMN: column_tree()}
+            GRENADE_CARD: grenade_tree(), PICKAXE_CARD: gear_tree(2, pickaxe=True), COLUMN: column_tree()}
 
 
 def members():
     return {TIP: tip_members(), CELL: cell_members(), PERK: perk_members(), CARD: card_members(),
-            GEAR: gear_members(), COLUMN: column_members()}
+            GEAR: gear_members(), PICKAXE_CARD: gear_members(), GRENADE_CARD: {"variables": gear_tip_vars()}, COLUMN: column_members()}
 
 
 def graphs():
@@ -1453,6 +1505,8 @@ def graphs():
         CARD: {"EnsureCells": g_card_ensure(), "Show": g_card_show(), "ShowOverclock": g_card_overclock(),
                "ShowGrid": g_card_grid(), "EventGraph": g_card_events()},
         GEAR: {"Show": g_gear_show(), "EventGraph": g_gear_events()},
+        PICKAXE_CARD: {"Show": g_gear_show(2), "EventGraph": g_gear_events()},
+        GRENADE_CARD: {"Show": g_grenade_show(), "EventGraph": g_gear_events()},
         COLUMN: {"PushData": g_column_push_data(), "ShowHeader": g_column_header(), "ShowBuild": g_column_build(),
                  "ShowPerks": g_column_perks(), "ShowNote": g_column_note(), "SameAsLast": g_column_same(),
                  "ShowPlayer": g_column_show_player(),
