@@ -2439,7 +2439,7 @@ def _data_members():
         {"name": "ClearTier"},
         {"name": "LiveTip", "inputs": [t("Ref", "softobject", OBJECT)], "outputs": [obj("Tip", TIP_C)]},
         {"name": "LoadSettings"},
-        {"name": "ShareScan"}, {"name": "Reindex"}, {"name": "SendOwn"}, {"name": "HostSync"},
+        {"name": "ShareScan"}, {"name": "Reindex"}, {"name": "HostSync"},
         {"name": "LinkChanged", "inputs": [obj("Link", LINK_C)]},
     ]
     return {"variables": variables, "functions": functions}

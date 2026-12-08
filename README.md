@@ -9,7 +9,7 @@ Deep Rock Galactic mod: see your whole team's builds in game and share them as b
 Share builds at [dwarfbuilds.rodi.sh](https://dwarfbuilds.rodi.sh). The site source is [byrodi/dwarf-builds-web](https://github.com/byrodi/dwarf-builds-web),
 included here as the `Web` submodule.
 
-![The class selection screen with Dwarf Builds: the team's builds on the left, your own on the right](.github/images/cover.jpg)
+![Class selection with the team's builds on the left and the Edit Loadout button next to Back](.github/images/cover.jpg)
 
 ## Features
 
@@ -17,9 +17,10 @@ included here as the `Web` submodule.
   [Mod Hub](https://mod.io/g/drg/m/mod-hub) the key can be changed on the mod's page there.
 - Each build card shows the equipped grenade and both pickaxe upgrade tiers.
 - The class selection screen shows your team's builds next to yours.
+- Edit your selected loadout in the Equipment Terminal before dropping in.
 - Hold the laser pointer on a teammate: their weapons, overclocks, grenade and perks float around them.
 - Copy any build as a short code, or paste one to preview it.
-- TAKE BUILD saves a code into one of your loadouts, using only what you own.
+- TAKE BUILD saves a code into one of your loadouts on the Space Rig, using only what you own.
 - BROWSE opens the build website in the Steam overlay.
 - Client-side: other players do not need the mod.
 
@@ -28,6 +29,14 @@ too, every player who has it shares their full build and perks with everyone; pl
 game sends. Lobbies can mix this version, 0.1.0 and players without the mod.
 
 ## Screenshots
+
+**Class selection.** Compare builds and open the Equipment Terminal with **EDIT LOADOUT** next to **BACK**.
+
+![Engineer on the class selection screen with team builds and the Edit Loadout button](.github/images/class-selection.jpg)
+
+**Equipment Terminal.** Edit the selected slot using the same gear and perk controls as on the Space Rig. With More Loadout Slots, the perks sit below the extended grid.
+
+![Equipment Terminal with the active loadout, gear and perks](.github/images/equipment-terminal.jpg)
 
 **Loadout scan (laser pointer).** Hold the pointer on a teammate: their weapons with overclocks, grenade and perks
 float around them in their class colour. To turn this off, clear **LOADOUT SCAN** on the Dwarf Builds page in Mod Hub.
@@ -54,7 +63,7 @@ in the Steam overlay.
 
 ## Installation
 
-Subscribe on [mod.io](https://mod.io/g/drg/m/dwarf-builds), or download `dwarfbuilds-0.8.0.zip` from the
+Subscribe on [mod.io](https://mod.io/g/drg/m/dwarf-builds), or download `dwarfbuilds-0.9.0.zip` from the
 [latest release](https://github.com/byrodi/dwarf-builds-drg/releases/latest) and add it to
 [mint](https://github.com/trumank/mint) as a local mod, then install the profile. Or build it from source (below).
 
@@ -64,6 +73,8 @@ Subscribe on [mod.io](https://mod.io/g/drg/m/dwarf-builds), or download `dwarfbu
 | --- | --- |
 | Laser pointer held on a teammate | Their weapons, overclocks, grenade and perks float around them. |
 | B (or your key from Mod Hub) | Opens the window (when no other game window is open). The same key or Escape closes it. |
+| EDIT LOADOUT | Open the Equipment Terminal from class selection. Changes are saved to the selected slot. |
+| Esc in the Equipment Terminal | Return from gear modifications to the terminal, then from the terminal to class selection. |
 | TEAM | Everyone in the lobby, one column per player. |
 | BUILD CODE | Paste a code, preview it, take it into a loadout, copy or publish your own. |
 | BROWSE | The website in the Steam overlay. |
@@ -78,7 +89,7 @@ command line. This repository sits in it as `mods/dwarf-builds-drg`; `drgmod.tom
 (name, version, folder, pak name). You need Unreal Engine 4.27, Python 3.11 or newer and Deep Rock Galactic.
 
 Clone with the website: `git clone --recurse-submodules https://github.com/byrodi/dwarf-builds-drg.git`.
-Then, in the workspace:
+Use the current drg-toolkit and rebuild BPForge with support for the equipment widget signatures. Then run the commands below from the workspace root.
 
 | Command | What it does |
 | --- | --- |

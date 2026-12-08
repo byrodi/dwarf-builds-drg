@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-08
+
+### Added
+
+- Open the Equipment Terminal with **EDIT LOADOUT** on the class selection screen. Change weapons, upgrades, overclocks, grenades and perks before you drop into a mission.
+- Use **Esc** to go back one screen at a time from item upgrades to the terminal and then to class selection.
+
+### Fixed
+
+- With More Loadout Slots, perks sit below the extra loadout rows in the Equipment Terminal.
+
 ## [0.8.0] - 2026-12-03
 
 ### Changed
@@ -98,7 +109,8 @@ version takes from their rewrite of the mod.
 - Mod Hub page to change the key that opens the window.
 - Works on the release game and on the experimental branch.
 
-[unreleased]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.8.0...HEAD
+[unreleased]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/byrodi/dwarf-builds-drg/compare/v0.6.0...v0.6.1

@@ -102,6 +102,7 @@ PUBLIC = {
         "functions": [
             # The local player's FSDPlayerState, or None.
             {"name": "LocalPS", "outputs": [obj("PS", PS)]},
+            {"name": "SendOwn"},
             # Players in lobby order (AFSDGameState.GetNetworkSortedPlayerArray).
             {"name": "GetPlayers", "outputs": [obj("Players", PS, array=True)]},
             # Build code of a player; "" when the player has no class yet. Local player: from the save

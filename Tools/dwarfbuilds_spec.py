@@ -85,7 +85,8 @@ def main():
         sys.exit(__doc__)
     assets = build(only, transient)
     with open(args[0], "w", encoding="utf-8") as out:
-        json.dump({"assets": assets}, out, indent=1)
+        from dwarfbuilds.join_editor import signatures
+        json.dump({"equipment_signatures": signatures(), "assets": assets}, out, indent=1)
     print("wrote %s (%d entries)" % (args[0], len(assets)))
 
 

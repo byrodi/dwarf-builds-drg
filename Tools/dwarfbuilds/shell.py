@@ -25,6 +25,7 @@ from dwarfbuilds.common import (BLACK_TEXT, BODY, BODY_BOLD, CARBON, CHARID, CHI
                                oslot, ref, slate, soft_load, t, text, vslot, w)
 from dwarfbuilds.common import HUBMOD, MODHUB  # noqa: E402
 from dwarfbuilds.common import INVENTORY, PLAYERCHAR, SCAN  # noqa: E402
+from dwarfbuilds import join_editor
 from dwarfbuilds.scan import SCAN_ZORDER  # noqa: E402
 
 ACTOR = "/Script/Engine.Actor"
@@ -1584,11 +1585,15 @@ def select_tree():
                               pad=(8, 3, 8, 2), slot=vslot())])
     head = w("HorizontalBox", "TeamHead", var=True, props={"Visibility": "Collapsed"},
              slot=canvas((TEAM_POS[0], TEAM_POS[1] - SEL_HEAD_GAP), (0, 0), (0, 1)), children=[title, more])
-    return w("CanvasPanel", "Root", props={"Visibility": "SelfHitTestInvisible"}, children=[
+    cards = w("CanvasPanel", "SelectionCards", var=True, props={"Visibility": "SelfHitTestInvisible"}, children=[
         fit("TeamFit", team, canvas(TEAM_POS, (0, 0))),
         fit("OwnFit", column("Own"), canvas(OWN_POS, (1, 0), (0.5, 0))),
         head,
+        game_button("EditBtn", "EDIT LOADOUT", 18, height=36, slot=canvas((-264, -52), (1, 1), (1, 1))),
     ])
+    cards["slot"] = {"LayoutData": "(Anchors=(Minimum=(X=0,Y=0),Maximum=(X=1,Y=1)),Offsets=(Left=0,Top=0,Right=0,Bottom=0))"}
+    return w("CanvasPanel", "EquipmentCanvas", var=True, props={"Visibility": "SelfHitTestInvisible"}, children=[cards])
+
 
 
 def g_sel_attach():
@@ -1723,12 +1728,13 @@ def g_sel_detach():
     valid(g, "has", g.get("scr0", "Screen"))
     valid(g, "data", g.get("data0", "Data"))
     g.call("tips", cls(DATA) + ":HideTips", target=ref(g.get("data1", "Data")))
+    g.call("equipment", "DetachEquipment")
     g.call("remove", UMG + "Widget:RemoveFromParent")
     g.set("noScreen", "Screen")
     g.set("noCanvas", "Canvas")
     g.set("noDesc", "Desc")
     g.set("wasOff", "WasUp", default="false")
-    g.flow("entry", "brHas", "brData", "tips", "remove", "noScreen", "noCanvas", "noDesc", "wasOff")
+    g.flow("entry", "equipment", "brHas", "brData", "tips", "remove", "noScreen", "noCanvas", "noDesc", "wasOff")
     g.flow("brData.else", "remove")
     g.flow("brHas.else", "remove")
     return g.data()
@@ -1889,6 +1895,7 @@ def g_sel_events():
     description box, then every second while it stays shown. A changed class or loadout is also told to DB_Data
     (its HostSync a moment later), which sends the new build to the others."""
     g = Graph()
+    join_editor.events(g)
     g.node("tick", "event", name="Tick", **{"class": USERWIDGET})
     g.call("now", GS + ":GetRealTimeSeconds")
     pause = kml(g, "pause", "Subtract_FloatFloat", A=ref("now.ReturnValue"), B=ref(g.get("lastT", "LastTick")))
@@ -1951,7 +1958,10 @@ def g_sel_mouse_down():
     g.call("focus", WBL + ":SetUserFocus", Reply=ref("yes.ReturnValue"), FocusWidget=ref(g.get("scr1", "Screen")))
     g.call("no", WBL + ":Unhandled")
     g.node("reply", "select", index="bool", type={"type": "struct", "class": EVENTREPLY})
-    g.link("has.ReturnValue", "reply.Index")
+    wcall(g, "ownHover", "OwnFit", "Widget:IsHovered")
+    wcall(g, "teamHover", "TeamFit", "Widget:IsHovered")
+    over_cards = kml(g, "overCards", "BooleanOR", A=ref("ownHover.ReturnValue"), B=ref("teamHover.ReturnValue"))
+    g.link(kml(g, "takeFocus", "BooleanAND", A=ref("has.ReturnValue"), B=ref(over_cards)), "reply.Index")
     g.link("no.ReturnValue", "reply.Option 0")
     g.link("focus.ReturnValue", "reply.Option 1")
     g.link("reply.ReturnValue", "result.ReturnValue")
@@ -2535,7 +2545,7 @@ def members():
             {"name": "OnMouseButtonDown", "override": True},
             {"name": "ReceiveCanCloseWindow", "override": True},
         ]},
-        SELECT: {"variables": [
+        SELECT: {"variables": join_editor.variables() + [
             obj("Data", cls(DATA)), obj("Screen", USERWIDGET), obj("Canvas", CANVAS), obj("Mates", PS, array=True),
             obj("TeamCols", cls(COLUMN), array=True), t("Inited", B), t("UpTmp", B),
             t("BecTmp", B), t("WasUp", B), t("Odd", B), obj("Desc", UMG + "Widget"),
@@ -2547,6 +2557,7 @@ def members():
             t("ViewW", F), t("ViewH", F), t("TeamCount", I, default="0"),
             t("DescClass", "class", USERWIDGET),
         ], "functions": [
+            *join_editor.functions(),
             {"name": "AttachTo", "inputs": [obj("NewScreen", USERWIDGET), obj("NewCanvas", CANVAS),
                                             obj("NewData", cls(DATA)), t("Layer", I)]},
             {"name": "IsAttached", "outputs": [t("Up", B)]},
@@ -2594,7 +2605,7 @@ def graphs():
                  "OpenSite": g_win_open_site(), "PublishMine": g_win_publish(),
                  "OnKeyDown": g_win_on_key_down(), "OnMouseButtonDown": g_win_on_mouse_down(),
                  "ReceiveCanCloseWindow": g_win_can_close(), "EventGraph": g_win_events()},
-        SELECT: {"AttachTo": g_sel_attach(), "IsAttached": g_sel_is_attached(), "Update": g_sel_update(),
+        SELECT: {**join_editor.graphs(), "AttachTo": g_sel_attach(), "IsAttached": g_sel_is_attached(), "Update": g_sel_update(),
                  "Detach": g_sel_detach(), "OnStop": g_sel_on_stop(), "Refresh": g_sel_refresh(),
                  "FitScale": g_sel_fit(), "FindDesc": g_sel_find_desc(), "HideDesc": g_sel_hide_desc(),
                  "OnPreviewMouseButtonDown": g_sel_mouse_down(), "EventGraph": g_sel_events()},
@@ -2606,4 +2617,4 @@ def graphs():
 
 def class_defaults():
     # Focusable so B and Escape reach OnKeyUp. The game's close-command handling keeps its default.
-    return {WINDOW: {"bIsFocusable": "True"}}
+    return {WINDOW: {"bIsFocusable": "True"}, SELECT: {"bIsFocusable": "True"}}
